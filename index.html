@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOCFL1 Bài 3 — Luyện chữ Hán | Tiếng Trung Ms Chan</title>
+<style>
+:root {
+  --brand-primary: #034012;
+  --brand-secondary: #2E7D32;
+  --brand-light: #81C784;
+  --brand-bg: #D4EDDA;
+  --brand-card: #FFFFFF;
+  --brand-accent: #E8F5E9;
+  --brand-text: #1B3A1B;
+  --brand-muted: #4A6A4A;
+  --pinyin-color: #00AAFF;
+  --hanviet-color: #B8860B;
+  --correct-color: #2E7D32;
+  --wrong-color: #C62828;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Microsoft JhengHei', '蘋方-繁', 'PingFang TC', 'Segoe UI', Arial, sans-serif;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  margin: 0; padding: 0;
+}
+
+.header {
+  background: var(--brand-primary);
+  color: white;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.header img { height: 48px; border-radius: 8px; background: white; padding: 4px; }
+.header-title { font-size: 1.05rem; font-weight: 700; }
+.header-sub { font-size: 0.82rem; opacity: 0.85; }
+
+/* Progress bar — sticky ngay dưới header, luôn hiển thị (game hoá nhẹ) */
+.progress-wrap {
+  position: sticky; top: 76px; z-index: 99;
+  background: white; padding: 6px 16px; border-bottom: 1px solid #ddd;
+  display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: var(--brand-muted);
+}
+.progress-bar { flex: 1; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: var(--brand-secondary); width: 0%; transition: width 0.3s; }
+.streak-counter { font-weight: 700; color: var(--brand-primary); white-space: nowrap; }
+
+/* Tabs */
+.tabs { display: flex; background: white; border-bottom: 3px solid var(--brand-primary); overflow-x: auto; }
+.tab-btn {
+  padding: 12px 16px; border: none; background: none; font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; color: var(--brand-muted); white-space: nowrap;
+  border-bottom: 3px solid transparent; margin-bottom: -3px; transition: all 0.2s;
+}
+.tab-btn.active { color: var(--brand-primary); border-bottom-color: var(--brand-primary); }
+.tab-btn:hover { background: var(--brand-accent); }
+.tab-content { padding-bottom: 30px; }
+
+/* Vocab table (Tab 0) */
+.vocab-table { width: 100%; border-collapse: collapse; margin: 12px 16px; width: calc(100% - 32px); background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.vocab-table th { background: var(--brand-primary); color: white; padding: 10px; font-size: 0.85rem; text-align: left; }
+.vocab-table td { padding: 10px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+.vocab-table .hz { font-size: 1.6rem; font-weight: 700; color: var(--brand-primary); }
+.vocab-table .py { color: var(--pinyin-color); font-weight: 600; }
+.audio-btn { background: none; border: none; cursor: pointer; font-size: 1.1rem; vertical-align: middle; margin-left: 6px; padding: 2px 4px; border-radius: 6px; opacity: 0.75; }
+.audio-btn:hover { opacity: 1; background: var(--brand-accent); }
+.audio-btn:active { transform: scale(0.92); }
+.hanviet-tag { display: inline-block; margin-top: 3px; font-size: 0.72rem; color: var(--hanviet-color); background: #FFF8E1; border-radius: 8px; padding: 1px 8px; }
+
+/* Buttons */
+.btn { padding: 10px 18px; border: none; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: var(--brand-primary); color: white; }
+.btn-primary:hover { background: #022b0d; }
+.btn-secondary { background: var(--brand-accent); color: var(--brand-primary); border: 2px solid var(--brand-secondary); }
+.btn-secondary:hover { background: var(--brand-light); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Flashcard (Tab 1) */
+.flash-wrap { display: flex; flex-direction: column; align-items: center; padding: 20px 16px; }
+.flash-counter { font-size: 0.85rem; color: var(--brand-muted); margin-bottom: 10px; }
+.flash-card { width: min(340px, 92vw); height: 340px; perspective: 1000px; cursor: pointer; margin-bottom: 16px; }
+.flash-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
+.flash-card.flipped .flash-inner { transform: rotateY(180deg); }
+.flash-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.12); padding: 16px; overflow-y: auto; }
+.flash-front { background: white; }
+.flash-front .hz-big { font-size: 4rem; font-weight: 700; color: var(--brand-primary); }
+.flash-front .example-front { font-size: 1.25rem; color: var(--brand-text); margin-top: 14px; text-align: center; line-height: 1.6; opacity: 0.9; }
+.flash-back { background: var(--brand-accent); transform: rotateY(180deg); text-align: center; justify-content: flex-start; padding-top: 22px; }
+.flash-back .py-big { font-size: 1.4rem; color: var(--pinyin-color); font-weight: 700; margin-bottom: 4px; }
+.flash-back .pos-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; color: var(--brand-secondary); background: white; border: 1px solid var(--brand-secondary); border-radius: 10px; padding: 1px 10px; margin-bottom: 6px; }
+.flash-back .mean-big { font-size: 1.1rem; color: var(--brand-text); margin-bottom: 4px; }
+.flash-back .radical-small { font-size: 0.8rem; color: var(--brand-muted); margin-bottom: 8px; }
+.flash-back .example-divider { border-top: 1px dashed #a8c8a8; width: 90%; margin: 8px 0 10px; }
+.flash-back .example-hz { font-size: 1.1rem; font-weight: 700; color: var(--brand-primary); line-height: 1.5; }
+.flash-back .example-py { font-size: 0.82rem; color: var(--pinyin-color); font-style: italic; margin-top: 4px; line-height: 1.5; }
+.flash-back .example-mean { font-size: 0.85rem; color: var(--brand-muted); margin-top: 4px; }
+.flash-nav { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.flash-mark { display: flex; gap: 10px; margin-top: 6px; }
+.flash-mark button { font-size: 0.85rem; }
+
+/* Fill-in-blank (Tab 2) */
+.fib-item { background: white; border-radius: 12px; padding: 16px; margin: 12px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.fib-sentence { font-size: 1.15rem; line-height: 2; margin-bottom: 8px; }
+.fib-blank { display: inline-block; min-width: 40px; border-bottom: 2px solid var(--brand-secondary); text-align: center; padding: 0 6px; font-weight: 700; color: var(--brand-primary); cursor: pointer; border-radius: 6px; }
+.fib-blank.filled { background: var(--brand-accent); border-radius: 6px; }
+.fib-blank.active { background: #FFF3C4; box-shadow: 0 0 0 2px var(--brand-secondary) inset; }
+.fib-result { font-weight: 700; margin-left: 8px; }
+.fib-result.correct { color: var(--correct-color); }
+.fib-result.wrong { color: var(--wrong-color); }
+.wordbank { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px; }
+.wordbank .wb-item { background: white; border: 2px solid var(--brand-secondary); color: var(--brand-primary); border-radius: 8px; padding: 8px 14px; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+.wordbank .wb-item.used { opacity: 0.35; pointer-events: none; }
+.wordbank .wb-item.selected { background: var(--brand-primary); color: white; box-shadow: 0 0 0 3px var(--brand-light); }
+.fib-wordbank-label { font-size: 0.85rem; font-weight: 700; color: var(--brand-muted); margin: 16px 16px 0; }
+
+/* Sentence order (Tab 3) */
+.order-item { background: white; border-radius: 12px; padding: 16px; margin: 12px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.order-target { min-height: 48px; border: 2px dashed #bbb; border-radius: 8px; padding: 8px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.order-chip { background: var(--brand-accent); border: 2px solid var(--brand-secondary); color: var(--brand-primary); border-radius: 8px; padding: 6px 12px; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+.order-chip.used { opacity: 0.35; pointer-events: none; }
+.order-pool { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Badge ôn tập từ vựng bài trước (Tab 2, Tab 3) — chỉ dùng khi có lồng câu ôn tập */
+.review-badge { display: inline-block; font-size: 0.68rem; font-weight: 700; color: #6A1B9A; background: #F3E5F5; border-radius: 10px; padding: 1px 8px; margin-bottom: 6px; }
+
+/* Radical match (Tab 4) */
+.match-row { display: flex; align-items: center; gap: 14px; background: white; border-radius: 10px; padding: 10px 14px; margin: 8px 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+.match-row .hz-mid { font-size: 1.8rem; font-weight: 700; color: var(--brand-primary); min-width: 44px; }
+.match-row select { flex: 1; padding: 8px; border-radius: 8px; border: 2px solid #ddd; font-size: 0.95rem; }
+
+/* MCQ (Tab 5) */
+.mcq-item { background: white; border-radius: 12px; padding: 16px; margin: 12px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.mcq-q { font-size: 1.6rem; font-weight: 700; color: var(--brand-primary); margin-bottom: 10px; text-align: center; }
+.mcq-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mcq-opt { background: var(--brand-accent); border: 2px solid transparent; border-radius: 8px; padding: 10px; text-align: center; cursor: pointer; font-size: 0.95rem; }
+.mcq-opt.correct { border-color: var(--correct-color); background: #E8F5E9; }
+.mcq-opt.wrong { border-color: var(--wrong-color); background: #FFEBEE; }
+.mcq-opt.disabled { pointer-events: none; }
+
+/* Shake animation cho trả lời sai (game hoá nhẹ, KHÔNG âm thanh) */
+@keyframes shake { 10%,90%{transform:translateX(-2px);} 20%,80%{transform:translateX(3px);} 30%,50%,70%{transform:translateX(-5px);} 40%,60%{transform:translateX(5px);} }
+.shake-anim { animation: shake 0.4s; }
+
+.footer { background: var(--brand-primary); color: rgba(255,255,255,0.8); text-align: center; padding: 12px; font-size: 0.8rem; margin-top: 30px; }
+.section-nav-btn { text-align: center; margin: 22px 0; }
+
+/* Confuse compare (Tab 6 — tuỳ chọn) */
+.confuse-group { background: white; border-radius: 12px; padding: 16px; margin: 14px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-left: 4px solid #E65100; }
+.confuse-type-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; color: #E65100; background: #FFF3E0; border-radius: 10px; padding: 2px 10px; margin-bottom: 8px; }
+.confuse-cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.confuse-card { flex: 1; min-width: 110px; background: var(--brand-accent); border-radius: 10px; padding: 12px; text-align: center; }
+.confuse-card .hz-mid2 { font-size: 2.2rem; font-weight: 700; color: var(--brand-primary); }
+.confuse-card .py-small { color: var(--pinyin-color); font-weight: 600; font-size: 0.85rem; }
+.confuse-card .mean-small { font-size: 0.85rem; color: var(--brand-text); }
+.confuse-note { background: #FFF8E1; border-left: 3px solid #FFB300; border-radius: 0 8px 8px 0; padding: 8px 12px; font-size: 0.85rem; margin-bottom: 10px; }
+.confuse-quiz { background: #FAFAFA; border-radius: 8px; padding: 10px 12px; }
+.confuse-quiz .fib-sentence { font-size: 1.05rem; }
+
+/* Stroke order (Tab 7 — tuỳ chọn, dùng HanziWriter thật) */
+.stroke-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; padding: 16px; }
+.stroke-item { background: white; border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-align: center; }
+.stroke-header { margin-bottom: 6px; }
+.stroke-hz-label { font-size: 1.7rem; font-weight: 700; color: var(--brand-primary); }
+.stroke-py-label { color: var(--pinyin-color); font-weight: 600; font-size: 0.85rem; }
+.stroke-mean-label { font-size: 0.78rem; color: var(--brand-muted); }
+.hanzi-writer-target { width: 150px; height: 150px; margin: 8px auto; background: var(--brand-accent); border-radius: 8px; }
+.stroke-controls { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+.stroke-controls button { font-size: 0.78rem; padding: 6px 10px; }
+.stroke-error { display: none; color: #B45309; background: #FEF3C7; border-radius: 8px; padding: 6px 10px; font-size: 0.72rem; margin-top: 8px; }
+</style>
+</style>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js"></script>
+</head>
+<body>
+
+<div class="header">
+  <img src="data:image/png;base64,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" alt="Tiếng Trung Ms Chan">
+  <div>
+    <div class="header-title">Bài 3 — Luyện chữ Hán</div>
+    <div class="header-sub">TOCFL1 · Giáo trình Đương Đại — Tập 1</div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <span>Tiến độ:</span>
+  <div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
+  <span id="progressPct">0%</span>
+  <span class="streak-counter">🔥 <span id="streakCount">0</span></span>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('vocab', this)">📖 Từ vựng bài</button>
+  <button class="tab-btn" onclick="showTab('flashcard', this)">🃏 Flashcard</button>
+  <button class="tab-btn" onclick="showTab('fib', this)">✏️ Điền từ</button>
+  <button class="tab-btn" onclick="showTab('order', this)">🔀 Sắp xếp câu</button>
+  <button class="tab-btn" onclick="showTab('radical', this)">🧩 Bộ thủ</button>
+  <button class="tab-btn" onclick="showTab('mcq', this)">✅ Trắc nghiệm</button>
+  <button class="tab-btn" onclick="showTab('strokeorder', this)">✍️ Thứ tự nét bút</button>
+</div>
+
+<div id="tab-vocab" class="tab-content">
+  <table class="vocab-table">
+    <tr><th>Chữ Hán</th><th>Pinyin</th><th>Nghĩa</th><th>Bộ thủ</th></tr>
+    <tr>
+      <td class="hz">週末 <button class="audio-btn" onclick="speakWord('週末')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">zhōumò</td>
+      <td>cuối tuần</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">聽 <button class="audio-btn" onclick="speakWord('聽')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">tīng</td>
+      <td>nghe</td>
+      <td>耳</td>
+    </tr>
+<tr>
+      <td class="hz">音樂 <button class="audio-btn" onclick="speakWord('音樂')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">yīnyuè</td>
+      <td>âm nhạc<div class="hanviet-tag">Hán Việt: Âm Nhạc</div></td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">運動 <button class="audio-btn" onclick="speakWord('運動')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">yùndòng</td>
+      <td>thể thao, vận động<div class="hanviet-tag">Hán Việt: Vận Động</div></td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">打 <button class="audio-btn" onclick="speakWord('打')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">dǎ</td>
+      <td>đánh, chơi (môn thể thao dùng tay)</td>
+      <td>手（扌）</td>
+    </tr>
+<tr>
+      <td class="hz">網球 <button class="audio-btn" onclick="speakWord('網球')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">wǎngqiú</td>
+      <td>quần vợt</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">棒球 <button class="audio-btn" onclick="speakWord('棒球')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">bàngqiú</td>
+      <td>bóng chày</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">和 <button class="audio-btn" onclick="speakWord('和')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">hé</td>
+      <td>và</td>
+      <td>口</td>
+    </tr>
+<tr>
+      <td class="hz">游泳 <button class="audio-btn" onclick="speakWord('游泳')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">yóuyǒng</td>
+      <td>bơi lội</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">常 <button class="audio-btn" onclick="speakWord('常')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">cháng</td>
+      <td>thường, thường xuyên</td>
+      <td>巾</td>
+    </tr>
+<tr>
+      <td class="hz">籃球 <button class="audio-btn" onclick="speakWord('籃球')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">lánqiú</td>
+      <td>bóng rổ</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">也 <button class="audio-btn" onclick="speakWord('也')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">yě</td>
+      <td>cũng</td>
+      <td>乙</td>
+    </tr>
+<tr>
+      <td class="hz">踢 <button class="audio-btn" onclick="speakWord('踢')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">tī</td>
+      <td>đá</td>
+      <td>足</td>
+    </tr>
+<tr>
+      <td class="hz">足球 <button class="audio-btn" onclick="speakWord('足球')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">zúqiú</td>
+      <td>bóng đá<div class="hanviet-tag">Hán Việt: Túc Cầu</div></td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">覺得 <button class="audio-btn" onclick="speakWord('覺得')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">juéde</td>
+      <td>cảm thấy</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">好玩 <button class="audio-btn" onclick="speakWord('好玩')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">hǎowán</td>
+      <td>thú vị, vui</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">明天 <button class="audio-btn" onclick="speakWord('明天')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">míngtiān</td>
+      <td>ngày mai</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">早上 <button class="audio-btn" onclick="speakWord('早上')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">zǎoshang</td>
+      <td>buổi sáng</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">去 <button class="audio-btn" onclick="speakWord('去')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">qù</td>
+      <td>đi</td>
+      <td>厶</td>
+    </tr>
+<tr>
+      <td class="hz">怎麼樣 <button class="audio-btn" onclick="speakWord('怎麼樣')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">zěnmeyàng</td>
+      <td>như thế nào</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">啊 <button class="audio-btn" onclick="speakWord('啊')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">a</td>
+      <td>trợ từ cảm thán (à, nhỉ)</td>
+      <td>口</td>
+    </tr>
+<tr>
+      <td class="hz">做什麼 <button class="audio-btn" onclick="speakWord('做什麼')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">zuò shénme</td>
+      <td>làm gì</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">好啊 <button class="audio-btn" onclick="speakWord('好啊')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">hǎo a</td>
+      <td>được, đồng ý</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">白如玉 <button class="audio-btn" onclick="speakWord('白如玉')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">Bái Rúyù</td>
+      <td>Tên riêng (bạn trong bài)</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">今天 <button class="audio-btn" onclick="speakWord('今天')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">jīntiān</td>
+      <td>hôm nay</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">晚上 <button class="audio-btn" onclick="speakWord('晚上')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">wǎnshàng</td>
+      <td>buổi tối</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">看 <button class="audio-btn" onclick="speakWord('看')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">kàn</td>
+      <td>xem, nhìn</td>
+      <td>目</td>
+    </tr>
+<tr>
+      <td class="hz">電影 <button class="audio-btn" onclick="speakWord('電影')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">diànyǐng</td>
+      <td>phim<div class="hanviet-tag">Hán Việt: Điện Ảnh</div></td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">妳 <button class="audio-btn" onclick="speakWord('妳')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">nǐ</td>
+      <td>bạn (dùng cho nữ)</td>
+      <td>女</td>
+    </tr>
+<tr>
+      <td class="hz">想 <button class="audio-btn" onclick="speakWord('想')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">xiǎng</td>
+      <td>muốn, nghĩ<div class="hanviet-tag">Hán Việt: Tưởng</div></td>
+      <td>心</td>
+    </tr>
+<tr>
+      <td class="hz">還是 <button class="audio-btn" onclick="speakWord('還是')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">háishì</td>
+      <td>hay là</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">吧 <button class="audio-btn" onclick="speakWord('吧')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">ba</td>
+      <td>trợ từ đề nghị</td>
+      <td>口</td>
+    </tr>
+<tr>
+      <td class="hz">可以 <button class="audio-btn" onclick="speakWord('可以')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">kěyǐ</td>
+      <td>có thể<div class="hanviet-tag">Hán Việt: Khả Dĩ</div></td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">學 <button class="audio-btn" onclick="speakWord('學')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">xué</td>
+      <td>học<div class="hanviet-tag">Hán Việt: Học</div></td>
+      <td>子</td>
+    </tr>
+<tr>
+      <td class="hz">中文 <button class="audio-btn" onclick="speakWord('中文')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">Zhōngwén</td>
+      <td>tiếng Trung<div class="hanviet-tag">Hán Việt: Trung Văn</div></td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">一起 <button class="audio-btn" onclick="speakWord('一起')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">yìqǐ</td>
+      <td>cùng nhau</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">吃 <button class="audio-btn" onclick="speakWord('吃')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">chī</td>
+      <td>ăn</td>
+      <td>口</td>
+    </tr>
+<tr>
+      <td class="hz">晚飯 <button class="audio-btn" onclick="speakWord('晚飯')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">wǎnfàn</td>
+      <td>bữa tối</td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">菜 <button class="audio-btn" onclick="speakWord('菜')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">cài</td>
+      <td>món ăn</td>
+      <td>艸（艹）</td>
+    </tr>
+<tr>
+      <td class="hz">越南 <button class="audio-btn" onclick="speakWord('越南')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">Yuènán</td>
+      <td>Việt Nam<div class="hanviet-tag">Hán Việt: Việt Nam</div></td>
+      <td></td>
+    </tr>
+<tr>
+      <td class="hz">好不好 <button class="audio-btn" onclick="speakWord('好不好')" title="Nghe phát âm">🔊</button></td>
+      <td class="py">hǎo bù hǎo</td>
+      <td>được không</td>
+      <td></td>
+    </tr>
+  </table>
+  <div class="section-nav-btn"><button class="btn btn-primary" onclick="showTab('flashcard', document.querySelectorAll('.tab-btn')[1])">→ Bắt đầu Flashcard 🃏</button></div>
+</div>
+
+<div id="tab-flashcard" class="tab-content" style="display:none">
+  <div class="flash-wrap">
+    <div class="flash-counter" id="flashCounter">1 / N</div>
+    <div class="flash-card" id="flashCard" onclick="flipCard()">
+      <div class="flash-inner">
+        <div class="flash-face flash-front">
+          <div class="hz-big" id="flashHz">字</div>
+          <div class="example-front" id="flashExampleFront"></div>
+        </div>
+        <div class="flash-face flash-back">
+          <div class="py-big" id="flashPy">pinyin</div>
+          <div class="pos-tag" id="flashPos">loại từ</div>
+          <div class="mean-big" id="flashMean">nghĩa</div>
+          <div class="radical-small" id="flashRadical">部首</div>
+          <div class="example-divider"></div>
+          <div class="example-hz" id="flashExampleHz"></div>
+          <div class="example-py" id="flashExamplePy"></div>
+          <div class="example-mean" id="flashExampleMean"></div>
+        </div>
+      </div>
+    </div>
+    <div class="flash-nav">
+      <button class="btn btn-secondary" onclick="prevCard()">◀ Trước</button>
+      <button class="btn btn-secondary" onclick="shuffleCards()">🔀 Xáo trộn</button>
+      <button class="btn btn-secondary" onclick="nextCard()">Sau ▶</button>
+    </div>
+    <div class="flash-mark">
+      <button class="btn btn-secondary" onclick="markCard(false)">🔁 Cần ôn lại</button>
+      <button class="btn btn-primary" onclick="markCard(true)">✓ Đã nhớ</button>
+    </div>
+  </div>
+  <div class="section-nav-btn"><button class="btn btn-primary" onclick="showTab('fib', document.querySelectorAll('.tab-btn')[2])">→ Tiếp tục Điền từ ✏️</button></div>
+</div>
+
+<div id="tab-fib" class="tab-content" style="display:none">
+  <div class="fib-wordbank-label">📌 Từ vựng cần điền:</div>
+  <div class="wordbank" id="fibWordbank"></div>
+  <div id="fibList"><!-- render bằng JS từ FIB_DATA --></div>
+  <div class="section-nav-btn">
+    <button class="btn btn-secondary" onclick="checkFIB()">Kiểm tra</button>
+    <button class="btn btn-primary" onclick="showTab('order', document.querySelectorAll('.tab-btn')[3])">→ Tiếp tục Sắp xếp câu 🔀</button>
+  </div>
+</div>
+
+<div id="tab-order" class="tab-content" style="display:none">
+  <div id="orderList"><!-- render bằng JS từ ORDER_DATA --></div>
+  <div class="section-nav-btn">
+    <button class="btn btn-secondary" onclick="checkAllOrder()">Kiểm tra tất cả</button>
+    <button class="btn btn-primary" onclick="showTab('radical', document.querySelectorAll('.tab-btn')[4])">→ Tiếp tục Bộ thủ 🧩</button>
+  </div>
+</div>
+
+<div id="tab-radical" class="tab-content" style="display:none">
+  <div id="radicalList"><!-- render bằng JS từ RADICAL_DATA --></div>
+  <div class="section-nav-btn">
+    <button class="btn btn-secondary" onclick="checkAllRadical()">Kiểm tra tất cả</button>
+    <button class="btn btn-primary" onclick="showTab('mcq', document.querySelectorAll('.tab-btn')[5])">→ Tiếp tục Trắc nghiệm ✅</button>
+  </div>
+</div>
+
+<div id="tab-mcq" class="tab-content" style="display:none">
+  <div id="mcqList"><!-- render bằng JS từ MCQ_DATA, self-registering --></div>
+</div>
+
+<div id="tab-strokeorder" class="tab-content" style="display:none">
+  <div id="strokeorderList"><!-- render bằng JS từ STROKE_DATA --></div>
+</div>
+
+<div class="footer">TIẾNG TRUNG MS CHAN · 漢字練習</div>
+
+<script>
+function showTab(tabId, btnEl) {
+  document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tabId).style.display = 'block';
+  if (btnEl) btnEl.classList.add('active');
+}
+
+// progressState: đếm số item đã hoàn thành / tổng số item trên toàn bài (mọi tab cộng dồn)
+const progressState = { done: 0, total: 0, streak: 0 };
+
+function setProgressTotal(n) { progressState.total += n; renderProgress(); }
+
+function bumpProgress(isCorrect) {
+  progressState.done++;
+  if (isCorrect) progressState.streak++; else progressState.streak = 0;
+  renderProgress();
+}
+
+function renderProgress() {
+  const pct = progressState.total ? Math.round(progressState.done / progressState.total * 100) : 0;
+  const fill = document.getElementById('progressFill');
+  const pctEl = document.getElementById('progressPct');
+  const streakEl = document.getElementById('streakCount');
+  if (fill) fill.style.width = Math.min(pct,100) + '%';
+  if (pctEl) pctEl.textContent = Math.min(pct,100) + '%';
+  if (streakEl) streakEl.textContent = progressState.streak;
+}
+
+// Gọi setProgressTotal(soLuongItem) cho MỖI tab bài tập lúc khởi tạo (flashcard, fib, order, radical, mcq)
+// Gọi bumpProgress(true/false) mỗi khi học viên hoàn thành 1 item (đúng hoặc sai đều tính "done", chỉ streak reset khi sai)
+
+function shakeEl(el) {
+  el.classList.remove('shake-anim'); void el.offsetWidth; el.classList.add('shake-anim');
+}
+
+function speakWord(text) {
+  if (!window.speechSynthesis) return; // trình duyệt không hỗ trợ -> im lặng, không vỡ giao diện
+  window.speechSynthesis.cancel(); // dừng câu đang đọc dở (nếu có) trước khi đọc câu mới
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'zh-TW';
+  utter.rate = 0.85; // đọc chậm hơn mặc định một chút, dễ nghe cho người mới học
+  window.speechSynthesis.speak(utter);
+}
+
+const FLASH_DATA = [{"hz": "週末", "py": "zhōumò", "mean": "cuối tuần", "pos": "Danh từ", "example": "週末你想做什麼?", "example_py": "Zhōumò nǐ xiǎng zuò shénme?", "example_mean": "Cuối tuần bạn muốn làm gì?"}, {"hz": "聽", "py": "tīng", "mean": "nghe", "radical": "耳", "pos": "Động từ", "example": "我喜歡聽音樂。", "example_py": "Wǒ xǐhuān tīng yīnyuè.", "example_mean": "Tôi thích nghe nhạc."}, {"hz": "音樂", "py": "yīnyuè", "mean": "âm nhạc", "hanviet": "Âm Nhạc", "pos": "Danh từ", "example": "他常聽音樂。", "example_py": "Tā cháng tīng yīnyuè.", "example_mean": "Anh ấy thường nghe nhạc."}, {"hz": "運動", "py": "yùndòng", "mean": "thể thao, vận động", "hanviet": "Vận Động", "pos": "Danh từ", "example": "你喜歡運動嗎?", "example_py": "Nǐ xǐhuān yùndòng ma?", "example_mean": "Bạn thích thể thao không?"}, {"hz": "打", "py": "dǎ", "mean": "đánh, chơi (môn thể thao dùng tay)", "radical": "手（扌）", "pos": "Động từ", "example": "我週末常打籃球。", "example_py": "Wǒ zhōumò cháng dǎ lánqiú.", "example_mean": "Cuối tuần tôi thường chơi bóng rổ."}, {"hz": "網球", "py": "wǎngqiú", "mean": "quần vợt", "pos": "Danh từ", "example": "他喜歡打網球。", "example_py": "Tā xǐhuān dǎ wǎngqiú.", "example_mean": "Anh ấy thích chơi quần vợt."}, {"hz": "棒球", "py": "bàngqiú", "mean": "bóng chày", "pos": "Danh từ", "example": "我週末喜歡打棒球。", "example_py": "Wǒ zhōumò xǐhuān dǎ bàngqiú.", "example_mean": "Cuối tuần tôi thích chơi bóng chày."}, {"hz": "和", "py": "hé", "mean": "và", "radical": "口", "pos": "Liên từ", "example": "我和哥哥一起打球。", "example_py": "Wǒ hé gēge yìqǐ dǎ qiú.", "example_mean": "Tôi và anh trai cùng chơi bóng."}, {"hz": "游泳", "py": "yóuyǒng", "mean": "bơi lội", "pos": "Động từ", "example": "你喜歡游泳嗎?", "example_py": "Nǐ xǐhuān yóuyǒng ma?", "example_mean": "Bạn thích bơi lội không?"}, {"hz": "常", "py": "cháng", "mean": "thường, thường xuyên", "radical": "巾", "pos": "Phó từ", "example": "我常去游泳。", "example_py": "Wǒ cháng qù yóuyǒng.", "example_mean": "Tôi thường đi bơi."}, {"hz": "籃球", "py": "lánqiú", "mean": "bóng rổ", "pos": "Danh từ", "example": "我們一起打籃球吧。", "example_py": "Wǒmen yìqǐ dǎ lánqiú ba.", "example_mean": "Chúng ta cùng chơi bóng rổ nhé."}, {"hz": "也", "py": "yě", "mean": "cũng", "radical": "乙", "pos": "Phó từ", "example": "你也喜歡運動嗎?", "example_py": "Nǐ yě xǐhuān yùndòng ma?", "example_mean": "Bạn cũng thích thể thao à?"}, {"hz": "踢", "py": "tī", "mean": "đá", "radical": "足", "pos": "Động từ", "example": "我喜歡踢足球。", "example_py": "Wǒ xǐhuān tī zúqiú.", "example_mean": "Tôi thích đá bóng."}, {"hz": "足球", "py": "zúqiú", "mean": "bóng đá", "hanviet": "Túc Cầu", "pos": "Danh từ", "example": "他覺得踢足球很好玩。", "example_py": "Tā juéde tī zúqiú hěn hǎowán.", "example_mean": "Anh ấy thấy đá bóng rất thú vị."}, {"hz": "覺得", "py": "juéde", "mean": "cảm thấy", "pos": "Động từ", "example": "你覺得游泳好玩嗎?", "example_py": "Nǐ juéde yóuyǒng hǎowán ma?", "example_mean": "Bạn thấy bơi lội có thú vị không?"}, {"hz": "好玩", "py": "hǎowán", "mean": "thú vị, vui", "pos": "Tính từ", "example": "打籃球很好玩。", "example_py": "Dǎ lánqiú hěn hǎowán.", "example_mean": "Chơi bóng rổ rất vui."}, {"hz": "明天", "py": "míngtiān", "mean": "ngày mai", "pos": "Danh từ", "example": "明天早上我要去游泳。", "example_py": "Míngtiān zǎoshang wǒ yào qù yóuyǒng.", "example_mean": "Sáng mai tôi sẽ đi bơi."}, {"hz": "早上", "py": "zǎoshang", "mean": "buổi sáng", "pos": "Danh từ", "example": "我早上常運動。", "example_py": "Wǒ zǎoshang cháng yùndòng.", "example_mean": "Buổi sáng tôi thường tập thể thao."}, {"hz": "去", "py": "qù", "mean": "đi", "radical": "厶", "pos": "Động từ", "example": "我們去看電影,好嗎?", "example_py": "Wǒmen qù kàn diànyǐng, hǎo ma?", "example_mean": "Chúng ta đi xem phim nhé?"}, {"hz": "怎麼樣", "py": "zěnmeyàng", "mean": "như thế nào", "pos": "Đại từ nghi vấn", "example": "今天晚上去看電影,怎麼樣?", "example_py": "Jīntiān wǎnshàng qù kàn diànyǐng, zěnmeyàng?", "example_mean": "Tối nay đi xem phim, thế nào?"}, {"hz": "啊", "py": "a", "mean": "trợ từ cảm thán (à, nhỉ)", "radical": "口", "pos": "Trợ từ", "example": "好啊,我們一起去!", "example_py": "Hǎo a, wǒmen yìqǐ qù!", "example_mean": "Được đó, chúng ta cùng đi!"}, {"hz": "做什麼", "py": "zuò shénme", "mean": "làm gì", "pos": "Cụm từ nghi vấn", "example": "你週末做什麼?", "example_py": "Nǐ zhōumò zuò shénme?", "example_mean": "Cuối tuần bạn làm gì?"}, {"hz": "好啊", "py": "hǎo a", "mean": "được, đồng ý", "pos": "Cụm từ", "example": "一起去看電影?好啊!", "example_py": "Yìqǐ qù kàn diànyǐng? Hǎo a!", "example_mean": "Cùng đi xem phim nhé? Được đó!"}, {"hz": "白如玉", "py": "Bái Rúyù", "mean": "Tên riêng (bạn trong bài)", "pos": "Danh từ riêng", "example": "白如玉想學中文。", "example_py": "Bái Rúyù xiǎng xué Zhōngwén.", "example_mean": "Bạch Như Ngọc muốn học tiếng Trung."}, {"hz": "今天", "py": "jīntiān", "mean": "hôm nay", "pos": "Danh từ", "example": "今天晚上你想做什麼?", "example_py": "Jīntiān wǎnshàng nǐ xiǎng zuò shénme?", "example_mean": "Tối nay bạn muốn làm gì?"}, {"hz": "晚上", "py": "wǎnshàng", "mean": "buổi tối", "pos": "Danh từ", "example": "晚上我想看電影。", "example_py": "Wǎnshàng wǒ xiǎng kàn diànyǐng.", "example_mean": "Buổi tối tôi muốn xem phim."}, {"hz": "看", "py": "kàn", "mean": "xem, nhìn", "radical": "目", "pos": "Động từ", "example": "你想看電影嗎?", "example_py": "Nǐ xiǎng kàn diànyǐng ma?", "example_mean": "Bạn muốn xem phim không?"}, {"hz": "電影", "py": "diànyǐng", "mean": "phim", "hanviet": "Điện Ảnh", "pos": "Danh từ", "example": "我們去看電影吧。", "example_py": "Wǒmen qù kàn diànyǐng ba.", "example_mean": "Chúng ta đi xem phim đi."}, {"hz": "妳", "py": "nǐ", "mean": "bạn (dùng cho nữ)", "radical": "女", "pos": "Đại từ", "example": "妳想吃什麼?", "example_py": "Nǐ xiǎng chī shénme?", "example_mean": "Bạn muốn ăn gì?"}, {"hz": "想", "py": "xiǎng", "mean": "muốn, nghĩ", "radical": "心", "hanviet": "Tưởng", "pos": "Động từ", "example": "你想學中文嗎?", "example_py": "Nǐ xiǎng xué Zhōngwén ma?", "example_mean": "Bạn có muốn học tiếng Trung không?"}, {"hz": "還是", "py": "háishì", "mean": "hay là", "pos": "Liên từ", "example": "你要喝茶還是咖啡?", "example_py": "Nǐ yào hē chá háishì kāfēi?", "example_mean": "Bạn muốn uống trà hay cà phê?"}, {"hz": "吧", "py": "ba", "mean": "trợ từ đề nghị", "radical": "口", "pos": "Trợ từ", "example": "我們一起去吧。", "example_py": "Wǒmen yìqǐ qù ba.", "example_mean": "Chúng ta cùng đi đi."}, {"hz": "可以", "py": "kěyǐ", "mean": "có thể", "hanviet": "Khả Dĩ", "pos": "Động từ", "example": "我可以學中文。", "example_py": "Wǒ kěyǐ xué Zhōngwén.", "example_mean": "Tôi có thể học tiếng Trung."}, {"hz": "學", "py": "xué", "mean": "học", "radical": "子", "hanviet": "Học", "pos": "Động từ", "example": "她想學中文。", "example_py": "Tā xiǎng xué Zhōngwén.", "example_mean": "Cô ấy muốn học tiếng Trung."}, {"hz": "中文", "py": "Zhōngwén", "mean": "tiếng Trung", "hanviet": "Trung Văn", "pos": "Danh từ", "example": "你的中文很好。", "example_py": "Nǐ de Zhōngwén hěn hǎo.", "example_mean": "Tiếng Trung của bạn rất giỏi."}, {"hz": "一起", "py": "yìqǐ", "mean": "cùng nhau", "pos": "Phó từ", "example": "我們一起吃晚飯吧。", "example_py": "Wǒmen yìqǐ chī wǎnfàn ba.", "example_mean": "Chúng ta cùng ăn tối đi."}, {"hz": "吃", "py": "chī", "mean": "ăn", "radical": "口", "pos": "Động từ", "example": "你想吃什麼菜?", "example_py": "Nǐ xiǎng chī shénme cài?", "example_mean": "Bạn muốn ăn món gì?"}, {"hz": "晚飯", "py": "wǎnfàn", "mean": "bữa tối", "pos": "Danh từ", "example": "我們一起吃晚飯,好不好?", "example_py": "Wǒmen yìqǐ chī wǎnfàn, hǎo bù hǎo?", "example_mean": "Chúng ta cùng ăn tối nhé, được không?"}, {"hz": "菜", "py": "cài", "mean": "món ăn", "radical": "艸（艹）", "pos": "Danh từ", "example": "今天晚上你想吃什麼菜?", "example_py": "Jīntiān wǎnshàng nǐ xiǎng chī shénme cài?", "example_mean": "Tối nay bạn muốn ăn món gì?"}, {"hz": "越南", "py": "Yuènán", "mean": "Việt Nam", "hanviet": "Việt Nam", "pos": "Danh từ riêng", "example": "我們去吃越南菜,好不好?", "example_py": "Wǒmen qù chī Yuènán cài, hǎo bù hǎo?", "example_mean": "Chúng ta đi ăn món Việt nhé, được không?"}, {"hz": "好不好", "py": "hǎo bù hǎo", "mean": "được không", "pos": "Cụm từ", "example": "我們一起去看電影,好不好?", "example_py": "Wǒmen yìqǐ qù kàn diànyǐng, hǎo bù hǎo?", "example_mean": "Chúng ta cùng đi xem phim nhé, được không?"}];
+// FLASH_DATA: [{hz:'學', py:'xué', mean:'học', pos:'động từ', radical:'子',
+//               example:'我在學中文。', example_py:'Wǒ zài xué Zhōngwén.', example_mean:'Tôi đang học tiếng Trung.'}, ...]
+// LƯU Ý: mỗi từ BẮT BUỘC có example/example_py/example_mean — ưu tiên câu có sẵn trong bài học gốc,
+// nếu không có Claude tự soạn câu tự nhiên đúng ngữ pháp (không học từ đơn lẻ tách rời ngữ cảnh).
+let flashOrder = [];
+let flashIdx = 0;
+let flashMarked = {}; // idx gốc -> true/false
+
+function initFlashcards() {
+  flashOrder = FLASH_DATA.map((_, i) => i);
+  flashIdx = 0;
+  renderFlashCard();
+  setProgressTotal(FLASH_DATA.length);
+}
+
+function renderFlashCard() {
+  const card = document.getElementById('flashCard');
+  card.classList.remove('flipped');
+  const dataIdx = flashOrder[flashIdx];
+  const item = FLASH_DATA[dataIdx];
+  // Mặt trước: chữ Hán + câu ví dụ — KHÔNG pinyin
+  document.getElementById('flashHz').textContent = item.hz;
+  document.getElementById('flashExampleFront').textContent = item.example || '';
+  // Mặt sau: đầy đủ pinyin, loại từ, nghĩa, bộ thủ, câu ví dụ có pinyin + nghĩa câu
+  document.getElementById('flashPy').textContent = item.py;
+  const posEl = document.getElementById('flashPos');
+  if (item.pos) { posEl.textContent = item.pos; posEl.style.display = 'inline-block'; }
+  else { posEl.style.display = 'none'; }
+  document.getElementById('flashMean').textContent = item.mean + (item.hanviet ? ` (Hán Việt: ${item.hanviet})` : '');
+  document.getElementById('flashRadical').textContent = item.radical ? '部首: ' + item.radical : '';
+  document.getElementById('flashExampleHz').textContent = item.example || '';
+  document.getElementById('flashExamplePy').textContent = item.example_py || '';
+  document.getElementById('flashExampleMean').textContent = item.example_mean || '';
+  document.getElementById('flashCounter').textContent = (flashIdx+1) + ' / ' + FLASH_DATA.length;
+}
+
+function flipCard() { document.getElementById('flashCard').classList.toggle('flipped'); }
+function nextCard() { flashIdx = (flashIdx+1) % flashOrder.length; renderFlashCard(); }
+function prevCard() { flashIdx = (flashIdx-1+flashOrder.length) % flashOrder.length; renderFlashCard(); }
+
+function shuffleCards() {
+  for (let i = flashOrder.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [flashOrder[i], flashOrder[j]] = [flashOrder[j], flashOrder[i]];
+  }
+  flashIdx = 0; renderFlashCard();
+}
+
+function markCard(remembered) {
+  const dataIdx = flashOrder[flashIdx];
+  if (!(dataIdx in flashMarked)) bumpProgress(remembered); // chỉ tính progress lần đầu đánh dấu thẻ này
+  flashMarked[dataIdx] = remembered;
+  nextCard();
+}
+
+const FIB_DATA = [{"id": "f1", "sentence": "你___喜歡運動嗎?", "answer": "也"}, {"id": "f2", "sentence": "我週末___打網球。", "answer": "常"}, {"id": "f3", "sentence": "你覺得游泳___嗎?", "answer": "好玩"}, {"id": "f4", "sentence": "明天早上我要___打籃球。", "answer": "去"}, {"id": "f5", "sentence": "你___去看電影嗎?", "answer": "想"}, {"id": "f6", "sentence": "我們今天晚上___去吃越南菜。", "answer": "一起"}, {"id": "f7", "sentence": "我今天晚上___學中文。", "answer": "可以"}, {"id": "f8", "sentence": "這是我___的照片。", "answer": "家人", "review": true}, {"id": "f9", "sentence": "你___喝什麼茶?", "answer": "要", "review": true}];
+// FIB_DATA: [{id:'f1', sentence:'我___中文。', answer:'學', review:false}, ...]
+// review: true => câu này ôn từ bài trước, hiện badge "🔄 Ôn bài trước". Bỏ trường này hoặc để false với câu bài hiện tại.
+// Word bank lấy TOÀN BỘ answer của FIB_DATA + có thể thêm distractor là chữ khác trong bài
+// Word bank ĐẶT Ở ĐẦU TAB (xem khung HTML mục 2), trước danh sách câu.
+
+function shuffleIdx(n) {
+  // trả về mảng index [0..n-1] đã xáo trộn — dùng để hiện word bank không theo thứ tự đáp án
+  const arr = Array.from({length:n}, (_,i)=>i);
+  for (let i = arr.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+let fibSelected = {};        // sentenceId -> wbIdx đã điền
+let fibSelectedWordIdx = null; // wbIdx đang được highlight chờ đặt vào 1 chỗ trống (hoặc null)
+let fibActiveBlankId = null;   // sentenceId của chỗ trống đang được highlight chờ nhận từ (hoặc null)
+let fibWBOrder = [];
+
+function buildFIB() {
+  const list = document.getElementById('fibList');
+  list.innerHTML = FIB_DATA.map(item => {
+    const parts = item.sentence.split('___');
+    const badge = item.review ? '<div class="review-badge">🔄 Ôn bài trước</div>' : '';
+    return `<div class="fib-item" id="fib-${item.id}">
+      ${badge}
+      <div class="fib-sentence">${parts[0]}<span class="fib-blank" id="blank-${item.id}" onclick="handleBlankClick('${item.id}')">?</span>${parts[1]}
+      <span class="fib-result" id="result-${item.id}"></span></div>
+    </div>`;
+  }).join('');
+
+  const wbIdx = shuffleIdx(FIB_DATA.length);
+  fibWBOrder = wbIdx;
+  document.getElementById('fibWordbank').innerHTML = wbIdx.map(i =>
+    `<span class="wb-item" id="wb-${i}" onclick="pickFIBWord(${i})">${FIB_DATA[i].answer}</span>`
+  ).join('');
+
+  setProgressTotal(FIB_DATA.length);
+}
+
+// Bấm 1 từ trong word bank
+function pickFIBWord(wbIdx) {
+  if (Object.values(fibSelected).includes(wbIdx)) return; // từ này đã được dùng ở chỗ trống khác
+  if (fibActiveBlankId) { placeFIBWord(fibActiveBlankId, wbIdx); return; } // đã chọn sẵn 1 chỗ trống -> điền luôn
+  // chưa chọn chỗ trống nào -> toggle highlight từ này, chờ học viên bấm chỗ trống
+  if (fibSelectedWordIdx === wbIdx) {
+    document.getElementById(`wb-${wbIdx}`).classList.remove('selected');
+    fibSelectedWordIdx = null;
+  } else {
+    if (fibSelectedWordIdx !== null) document.getElementById(`wb-${fibSelectedWordIdx}`).classList.remove('selected');
+    document.getElementById(`wb-${wbIdx}`).classList.add('selected');
+    fibSelectedWordIdx = wbIdx;
+  }
+}
+
+// Bấm 1 chỗ trống (dù đã điền hay chưa)
+function handleBlankClick(id) {
+  if (fibSelected[id] !== undefined) {
+    // đã điền -> bấm lại để xoá, trả từ về word bank
+    const wbIdx = fibSelected[id];
+    document.getElementById(`wb-${wbIdx}`).classList.remove('used');
+    delete fibSelected[id];
+    document.getElementById(`blank-${id}`).textContent = '?';
+    document.getElementById(`blank-${id}`).classList.remove('filled');
+    return;
+  }
+  if (fibSelectedWordIdx !== null) { placeFIBWord(id, fibSelectedWordIdx); return; } // đã chọn sẵn 1 từ -> điền luôn
+  // chưa chọn từ nào -> toggle highlight chỗ trống này, chờ học viên bấm từ
+  if (fibActiveBlankId === id) {
+    document.getElementById(`blank-${id}`).classList.remove('active');
+    fibActiveBlankId = null;
+  } else {
+    if (fibActiveBlankId) document.getElementById(`blank-${fibActiveBlankId}`).classList.remove('active');
+    document.getElementById(`blank-${id}`).classList.add('active');
+    fibActiveBlankId = id;
+  }
+}
+
+// Đặt từ wbIdx vào chỗ trống blankId, xoá mọi highlight đang chờ
+function placeFIBWord(blankId, wbIdx) {
+  document.getElementById(`blank-${blankId}`).textContent = FIB_DATA[wbIdx].answer;
+  document.getElementById(`blank-${blankId}`).classList.add('filled');
+  document.getElementById(`blank-${blankId}`).classList.remove('active');
+  fibSelected[blankId] = wbIdx;
+  document.getElementById(`wb-${wbIdx}`).classList.add('used');
+  document.getElementById(`wb-${wbIdx}`).classList.remove('selected');
+  fibActiveBlankId = null;
+  fibSelectedWordIdx = null;
+}
+
+function checkFIB() {
+  FIB_DATA.forEach(item => {
+    const resultEl = document.getElementById(`result-${item.id}`);
+    const chosenIdx = fibSelected[item.id];
+    const isCorrect = chosenIdx !== undefined && FIB_DATA[chosenIdx].answer === item.answer;
+    resultEl.textContent = isCorrect ? '✓' : '✗';
+    resultEl.className = 'fib-result ' + (isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) shakeEl(document.getElementById(`fib-${item.id}`));
+    bumpProgress(isCorrect);
+  });
+}
+
+const ORDER_DATA = [{"id": "o1", "pieces": ["我週末", "喜歡", "打棒球。"], "answer": "我週末喜歡打棒球。"}, {"id": "o2", "pieces": ["你明天早上", "要去", "游泳嗎?"], "answer": "你明天早上要去游泳嗎?"}, {"id": "o3", "pieces": ["我覺得", "踢足球", "很好玩。"], "answer": "我覺得踢足球很好玩。"}, {"id": "o4", "pieces": ["我們一起", "去看電影,", "好不好?"], "answer": "我們一起去看電影,好不好?"}, {"id": "o5", "pieces": ["今天晚上", "你想吃", "什麼菜?"], "answer": "今天晚上你想吃什麼菜?"}, {"id": "o6", "pieces": ["我家", "有很多", "照片。"], "answer": "我家有很多照片。", "review": true}, {"id": "o7", "pieces": ["你喜歡", "喝烏龍茶", "嗎?"], "answer": "你喜歡喝烏龍茶嗎?", "review": true}];
+// ORDER_DATA: [{id:'o1', pieces:['我','是','老師'], answer:'我是老師', review:false}, ...]
+// pieces: mảng các chữ/cụm từ đúng thứ tự gốc — sẽ bị xáo trộn khi render
+// review: true => câu này ôn từ/cấu trúc bài trước, hiện badge "🔄 Ôn bài trước"
+
+function shuffleArr(arr) {
+  let a = arr.slice();
+  let tries = 0;
+  do {
+    for (let i = a.length-1; i>0; i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    tries++;
+  } while (JSON.stringify(a) === JSON.stringify(arr) && a.length > 1 && tries < 20);
+  return a;
+}
+
+// Chuẩn hoá so sánh: bỏ mọi khoảng trắng (chữ Hán không dùng dấu cách giữa các chữ trong 1 câu ngắn),
+// nhưng giữ nguyên dấu câu 。？！ nếu có trong answer
+function normalizeHanziSentence(s) {
+  return s.replace(/\s+/g, '').trim();
+}
+
+const orderState = {}; // id -> {chosen: [pieceIdx...]}
+
+function buildOrder() {
+  const list = document.getElementById('orderList');
+  list.innerHTML = ORDER_DATA.map(item => {
+    const order = shuffleArr(item.pieces.map((_,i)=>i));
+    orderState[item.id] = { chosen: [], poolOrder: order };
+    const poolHtml = order.map(pIdx =>
+      `<span class="order-chip" id="chip-${item.id}-${pIdx}" onclick="pickOrderChip('${item.id}',${pIdx})">${item.pieces[pIdx]}</span>`
+    ).join('');
+    const badge = item.review ? '<div class="review-badge">🔄 Ôn bài trước</div>' : '';
+    return `<div class="order-item" id="orderitem-${item.id}">
+      ${badge}
+      <div class="order-target" id="target-${item.id}"></div>
+      <div class="order-pool">${poolHtml}</div>
+      <div class="fib-result" id="orderresult-${item.id}"></div>
+    </div>`;
+  }).join('');
+  setProgressTotal(ORDER_DATA.length);
+}
+
+function pickOrderChip(id, pieceIdx) {
+  const st = orderState[id];
+  st.chosen.push(pieceIdx);
+  document.getElementById(`chip-${id}-${pieceIdx}`).classList.add('used');
+  const item = ORDER_DATA.find(it => it.id === id);
+  document.getElementById(`target-${id}`).innerHTML = st.chosen.map(pi =>
+    `<span class="order-chip" onclick="unpickOrderChip('${id}')">${item.pieces[pi]}</span>`
+  ).join('');
+}
+
+function unpickOrderChip(id) {
+  // bỏ chip cuối cùng đã chọn
+  const st = orderState[id];
+  if (!st.chosen.length) return;
+  const last = st.chosen.pop();
+  document.getElementById(`chip-${id}-${last}`).classList.remove('used');
+  const item = ORDER_DATA.find(it => it.id === id);
+  document.getElementById(`target-${id}`).innerHTML = st.chosen.map(pi =>
+    `<span class="order-chip" onclick="unpickOrderChip('${id}')">${item.pieces[pi]}</span>`
+  ).join('');
+}
+
+function checkAllOrder() {
+  ORDER_DATA.forEach(item => {
+    const st = orderState[item.id];
+    const built = st.chosen.map(pi => item.pieces[pi]).join('');
+    const isCorrect = normalizeHanziSentence(built) === normalizeHanziSentence(item.answer);
+    const resEl = document.getElementById(`orderresult-${item.id}`);
+    resEl.textContent = isCorrect ? '✓ Đúng' : '✗ Chưa đúng, thử lại';
+    resEl.className = 'fib-result ' + (isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) shakeEl(document.getElementById(`orderitem-${item.id}`));
+    bumpProgress(isCorrect);
+  });
+}
+
+const RADICAL_DATA = [{"hz": "聽", "radical": "耳"}, {"hz": "打", "radical": "手（扌）"}, {"hz": "和", "radical": "口"}, {"hz": "常", "radical": "巾"}, {"hz": "也", "radical": "乙"}, {"hz": "踢", "radical": "足"}, {"hz": "去", "radical": "厶"}, {"hz": "啊", "radical": "口"}, {"hz": "看", "radical": "目"}, {"hz": "妳", "radical": "女"}, {"hz": "想", "radical": "心"}, {"hz": "吧", "radical": "口"}, {"hz": "學", "radical": "子"}, {"hz": "吃", "radical": "口"}, {"hz": "菜", "radical": "艸（艹）"}];
+// RADICAL_DATA: [{hz:'學', radical:'子'}, ...] — CHỈ đưa chữ có bộ thủ chắc chắn, không suy đoán
+
+function buildRadicalMatch() {
+  const list = document.getElementById('radicalList');
+  const radicalOptions = shuffleArr(RADICAL_DATA.map((_,i)=>i)); // thứ tự option xáo trộn, value = index gốc
+  list.innerHTML = RADICAL_DATA.map((item, i) => {
+    const opts = radicalOptions.map(oi =>
+      `<option value="${oi}">${RADICAL_DATA[oi].radical}</option>`
+    ).join('');
+    return `<div class="match-row" id="matchrow-${i}">
+      <div class="hz-mid">${item.hz}</div>
+      <select id="matchsel-${i}"><option value="">— chọn bộ thủ —</option>${opts}</select>
+      <span class="fib-result" id="matchresult-${i}"></span>
+    </div>`;
+  }).join('');
+  setProgressTotal(RADICAL_DATA.length);
+}
+
+function checkAllRadical() {
+  RADICAL_DATA.forEach((item, i) => {
+    const sel = document.getElementById(`matchsel-${i}`);
+    const chosenIdx = sel.value;
+    const isCorrect = chosenIdx !== '' && parseInt(chosenIdx) === i;
+    const resEl = document.getElementById(`matchresult-${i}`);
+    resEl.textContent = isCorrect ? '✓' : '✗';
+    resEl.className = 'fib-result ' + (isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) shakeEl(document.getElementById(`matchrow-${i}`));
+    bumpProgress(isCorrect);
+  });
+}
+
+const MCQ_DATA = [{"id": "m1", "hz": "週末", "correct": "cuối tuần", "distractors": ["buổi sáng", "như thế nào", "đá"]}, {"id": "m2", "hz": "聽", "correct": "nghe", "distractors": ["thú vị, vui", "bóng rổ", "đá"]}, {"id": "m3", "hz": "音樂", "correct": "âm nhạc", "distractors": ["thường, thường xuyên", "quần vợt", "cùng nhau"]}, {"id": "m4", "hz": "運動", "correct": "thể thao, vận động", "distractors": ["cảm thấy", "như thế nào", "nghe"]}, {"id": "m5", "hz": "打", "correct": "đánh, chơi (môn thể thao dùng tay)", "distractors": ["bạn (dùng cho nữ)", "thường, thường xuyên", "Việt Nam"]}, {"id": "m6", "hz": "網球", "correct": "quần vợt", "distractors": ["cuối tuần", "đi", "bóng rổ"]}, {"id": "m7", "hz": "棒球", "correct": "bóng chày", "distractors": ["quần vợt", "buổi sáng", "muốn, nghĩ"]}, {"id": "m8", "hz": "和", "correct": "và", "distractors": ["bạn (dùng cho nữ)", "thường, thường xuyên", "buổi sáng"]}, {"id": "m9", "hz": "游泳", "correct": "bơi lội", "distractors": ["Tên riêng (bạn trong bài)", "thú vị, vui", "có thể"]}, {"id": "m10", "hz": "常", "correct": "thường, thường xuyên", "distractors": ["ăn", "bữa tối", "bạn (dùng cho nữ)"]}, {"id": "m11", "hz": "籃球", "correct": "bóng rổ", "distractors": ["hôm nay", "bạn (dùng cho nữ)", "làm gì"]}, {"id": "m12", "hz": "也", "correct": "cũng", "distractors": ["và", "Tên riêng (bạn trong bài)", "Việt Nam"]}, {"id": "m13", "hz": "踢", "correct": "đá", "distractors": ["buổi sáng", "muốn, nghĩ", "ăn"]}, {"id": "m14", "hz": "足球", "correct": "bóng đá", "distractors": ["được không", "bơi lội", "muốn, nghĩ"]}, {"id": "m15", "hz": "覺得", "correct": "cảm thấy", "distractors": ["muốn, nghĩ", "cùng nhau", "cũng"]}, {"id": "m16", "hz": "好玩", "correct": "thú vị, vui", "distractors": ["như thế nào", "đá", "cũng"]}, {"id": "m17", "hz": "明天", "correct": "ngày mai", "distractors": ["tiếng Trung", "Tên riêng (bạn trong bài)", "buổi sáng"]}, {"id": "m18", "hz": "早上", "correct": "buổi sáng", "distractors": ["hôm nay", "hay là", "ngày mai"]}, {"id": "m19", "hz": "去", "correct": "đi", "distractors": ["Việt Nam", "buổi sáng", "xem, nhìn"]}, {"id": "m20", "hz": "怎麼樣", "correct": "như thế nào", "distractors": ["bơi lội", "bữa tối", "có thể"]}, {"id": "m21", "hz": "啊", "correct": "trợ từ cảm thán (à, nhỉ)", "distractors": ["ăn", "thú vị, vui", "bữa tối"]}, {"id": "m22", "hz": "做什麼", "correct": "làm gì", "distractors": ["thú vị, vui", "đá", "hôm nay"]}, {"id": "m23", "hz": "好啊", "correct": "được, đồng ý", "distractors": ["bơi lội", "đánh, chơi (môn thể thao dùng tay)", "bạn (dùng cho nữ)"]}, {"id": "m24", "hz": "白如玉", "correct": "Tên riêng (bạn trong bài)", "distractors": ["hay là", "buổi tối", "cuối tuần"]}, {"id": "m25", "hz": "今天", "correct": "hôm nay", "distractors": ["bạn (dùng cho nữ)", "âm nhạc", "cảm thấy"]}, {"id": "m26", "hz": "晚上", "correct": "buổi tối", "distractors": ["thường, thường xuyên", "có thể", "muốn, nghĩ"]}, {"id": "m27", "hz": "看", "correct": "xem, nhìn", "distractors": ["ngày mai", "bóng rổ", "phim"]}, {"id": "m28", "hz": "電影", "correct": "phim", "distractors": ["ngày mai", "được, đồng ý", "đá"]}, {"id": "m29", "hz": "妳", "correct": "bạn (dùng cho nữ)", "distractors": ["Tên riêng (bạn trong bài)", "tiếng Trung", "bơi lội"]}, {"id": "m30", "hz": "想", "correct": "muốn, nghĩ", "distractors": ["Việt Nam", "thú vị, vui", "có thể"]}, {"id": "m31", "hz": "還是", "correct": "hay là", "distractors": ["bóng đá", "được không", "âm nhạc"]}, {"id": "m32", "hz": "吧", "correct": "trợ từ đề nghị", "distractors": ["món ăn", "âm nhạc", "được, đồng ý"]}, {"id": "m33", "hz": "可以", "correct": "có thể", "distractors": ["món ăn", "bữa tối", "làm gì"]}, {"id": "m34", "hz": "學", "correct": "học", "distractors": ["cũng", "đi", "đá"]}, {"id": "m35", "hz": "中文", "correct": "tiếng Trung", "distractors": ["bóng rổ", "ăn", "và"]}, {"id": "m36", "hz": "一起", "correct": "cùng nhau", "distractors": ["cảm thấy", "bóng rổ", "đánh, chơi (môn thể thao dùng tay)"]}, {"id": "m37", "hz": "吃", "correct": "ăn", "distractors": ["phim", "Việt Nam", "cùng nhau"]}, {"id": "m38", "hz": "晚飯", "correct": "bữa tối", "distractors": ["tiếng Trung", "âm nhạc", "bạn (dùng cho nữ)"]}, {"id": "m39", "hz": "菜", "correct": "món ăn", "distractors": ["làm gì", "quần vợt", "học"]}, {"id": "m40", "hz": "越南", "correct": "Việt Nam", "distractors": ["cuối tuần", "bơi lội", "như thế nào"]}, {"id": "m41", "hz": "好不好", "correct": "được không", "distractors": ["và", "xem, nhìn", "như thế nào"]}];
+// MCQ_DATA: [{id:'m1', hz:'學', correct:'học', distractors:['ăn','đi','ngủ']}, ...]
+// distractors nên lấy từ nghĩa của CÁC TỪ KHÁC trong bài để tăng độ khó phù hợp
+
+const mcqState = {}; // sid -> {correct, options:[...]}
+
+function buildMCQ() {
+  const list = document.getElementById('mcqList');
+  list.innerHTML = MCQ_DATA.map(item => {
+    const sid = item.id;
+    const options = shuffleArr([item.correct, ...item.distractors]);
+    mcqState[sid] = { correct: item.correct, answered: false };
+    const optsHtml = options.map(opt =>
+      `<div class="mcq-opt" onclick="answerMCQ('${sid}', this, '${opt.replace(/'/g,"\\'")}')">${opt}</div>`
+    ).join('');
+    return `<div class="mcq-item" id="mcqitem-${sid}">
+      <div class="mcq-q">${item.hz}</div>
+      <div class="mcq-options">${optsHtml}</div>
+    </div>`;
+  }).join('');
+  setProgressTotal(MCQ_DATA.length);
+}
+
+function answerMCQ(sid, el, chosen) {
+  const st = mcqState[sid];
+  if (st.answered) return;
+  st.answered = true;
+  const isCorrect = chosen === st.correct;
+  const container = el.parentElement;
+  container.querySelectorAll('.mcq-opt').forEach(o => {
+    o.classList.add('disabled');
+    if (o.textContent === st.correct) o.classList.add('correct');
+  });
+  if (!isCorrect) { el.classList.add('wrong'); shakeEl(document.getElementById(`mcqitem-${sid}`)); }
+  bumpProgress(isCorrect);
+}
+
+const STROKE_DATA = [{"hz": "週", "py": "zhōumò", "mean": "cuối tuần"}, {"hz": "末", "py": "zhōumò", "mean": "cuối tuần"}, {"hz": "聽", "py": "tīng", "mean": "nghe"}, {"hz": "音", "py": "yīnyuè", "mean": "âm nhạc"}, {"hz": "樂", "py": "yīnyuè", "mean": "âm nhạc"}, {"hz": "運", "py": "yùndòng", "mean": "thể thao, vận động"}, {"hz": "動", "py": "yùndòng", "mean": "thể thao, vận động"}, {"hz": "打", "py": "dǎ", "mean": "đánh, chơi (môn thể thao dùng tay)"}, {"hz": "網", "py": "wǎngqiú", "mean": "quần vợt"}, {"hz": "球", "py": "wǎngqiú", "mean": "quần vợt"}, {"hz": "棒", "py": "bàngqiú", "mean": "bóng chày"}, {"hz": "和", "py": "hé", "mean": "và"}, {"hz": "游", "py": "yóuyǒng", "mean": "bơi lội"}, {"hz": "泳", "py": "yóuyǒng", "mean": "bơi lội"}, {"hz": "常", "py": "cháng", "mean": "thường, thường xuyên"}, {"hz": "籃", "py": "lánqiú", "mean": "bóng rổ"}, {"hz": "也", "py": "yě", "mean": "cũng"}, {"hz": "踢", "py": "tī", "mean": "đá"}, {"hz": "足", "py": "zúqiú", "mean": "bóng đá"}, {"hz": "覺", "py": "juéde", "mean": "cảm thấy"}, {"hz": "得", "py": "juéde", "mean": "cảm thấy"}, {"hz": "玩", "py": "hǎowán", "mean": "thú vị, vui"}, {"hz": "天", "py": "míngtiān", "mean": "ngày mai"}, {"hz": "早", "py": "zǎoshang", "mean": "buổi sáng"}, {"hz": "上", "py": "zǎoshang", "mean": "buổi sáng"}, {"hz": "去", "py": "qù", "mean": "đi"}, {"hz": "怎", "py": "zěnmeyàng", "mean": "như thế nào"}, {"hz": "樣", "py": "zěnmeyàng", "mean": "như thế nào"}, {"hz": "啊", "py": "a", "mean": "trợ từ cảm thán (à, nhỉ)"}, {"hz": "做", "py": "zuò shénme", "mean": "làm gì"}, {"hz": "白", "py": "Bái Rúyù", "mean": "Tên riêng (bạn trong bài)"}, {"hz": "如", "py": "Bái Rúyù", "mean": "Tên riêng (bạn trong bài)"}, {"hz": "玉", "py": "Bái Rúyù", "mean": "Tên riêng (bạn trong bài)"}, {"hz": "今", "py": "jīntiān", "mean": "hôm nay"}, {"hz": "晚", "py": "wǎnshàng", "mean": "buổi tối"}, {"hz": "電", "py": "diànyǐng", "mean": "phim"}, {"hz": "影", "py": "diànyǐng", "mean": "phim"}, {"hz": "妳", "py": "nǐ", "mean": "bạn (dùng cho nữ)"}, {"hz": "想", "py": "xiǎng", "mean": "muốn, nghĩ"}, {"hz": "還", "py": "háishì", "mean": "hay là"}, {"hz": "吧", "py": "ba", "mean": "trợ từ đề nghị"}, {"hz": "可", "py": "kěyǐ", "mean": "có thể"}, {"hz": "以", "py": "kěyǐ", "mean": "có thể"}, {"hz": "學", "py": "xué", "mean": "học"}, {"hz": "吃", "py": "chī", "mean": "ăn"}, {"hz": "飯", "py": "wǎnfàn", "mean": "bữa tối"}, {"hz": "菜", "py": "cài", "mean": "món ăn"}, {"hz": "越", "py": "Yuènán", "mean": "Việt Nam"}, {"hz": "南", "py": "Yuènán", "mean": "Việt Nam"}];
+// STROKE_DATA: [{hz:'而', py:'ér', mean:'mà, còn'}, ...] — không cần liệt kê thứ tự nét thủ công nữa, HanziWriter tự vẽ đúng
+
+const hanziWriters = {};
+const hwCounted = {};
+let hwStrokeIndex = {};
+
+function buildStrokeOrder() {
+  const container = document.getElementById('strokeorderList');
+  container.className = 'stroke-grid';
+  container.innerHTML = STROKE_DATA.map((item, idx) => {
+    const sid = 'hw' + idx;
+    return `<div class="stroke-item" id="strokeitem-${sid}">
+      <div class="stroke-header">
+        <div class="stroke-hz-label">${item.hz}</div>
+        <div class="stroke-py-label">${item.py}</div>
+        <div class="stroke-mean-label">${item.mean}</div>
+      </div>
+      <div class="hanzi-writer-target" id="target-${sid}"></div>
+      <div class="stroke-controls">
+        <button class="btn btn-secondary" onclick="hwPlay('${sid}')">▶ Phát</button>
+        <button class="btn btn-secondary" onclick="hwPause('${sid}')">⏸ Dừng</button>
+        <button class="btn btn-secondary" onclick="hwReset('${sid}')">↺ Lại</button>
+        <button class="btn btn-secondary" onclick="hwStep('${sid}')">Từng nét ▶</button>
+      </div>
+      <div class="stroke-error" id="error-${sid}">⚠️ Không tải được dữ liệu nét cho chữ này (cần mạng, hoặc chữ chưa có trong cơ sở dữ liệu HanziWriter).</div>
+    </div>`;
+  }).join('');
+
+  STROKE_DATA.forEach((item, idx) => {
+    const sid = 'hw' + idx;
+    hwStrokeIndex[sid] = 0;
+    try {
+      hanziWriters[sid] = HanziWriter.create('target-' + sid, item.hz, {
+        width: 150,
+        height: 150,
+        padding: 5,
+        showOutline: true,
+        strokeAnimationSpeed: 1,
+        delayBetweenStrokes: 300,
+        strokeColor: '#034012',
+        outlineColor: '#DDEEDD',
+        onLoadCharDataError: function () {
+          const el = document.getElementById('error-' + sid);
+          if (el) el.style.display = 'block';
+        }
+      });
+    } catch (e) {
+      const el = document.getElementById('error-' + sid);
+      if (el) el.style.display = 'block';
+    }
+  });
+  setProgressTotal(STROKE_DATA.length);
+}
+
+function hwPlay(sid) {
+  const w = hanziWriters[sid];
+  if (!w) return;
+  w.animateCharacter({
+    onComplete: function () {
+      if (!hwCounted[sid]) { hwCounted[sid] = true; bumpProgress(true); }
+    }
+  });
+}
+
+function hwPause(sid) {
+  const w = hanziWriters[sid];
+  if (!w) return;
+  w.hideCharacter();
+}
+
+function hwReset(sid) {
+  const w = hanziWriters[sid];
+  if (!w) return;
+  hwStrokeIndex[sid] = 0;
+  w.hideCharacter();
+  setTimeout(function () { w.animateCharacter(); }, 100);
+}
+
+function hwStep(sid) {
+  const w = hanziWriters[sid];
+  if (!w) return;
+  const idx = hwStrokeIndex[sid] || 0;
+  if (typeof w.animateStroke === 'function') {
+    w.animateStroke(idx);
+    hwStrokeIndex[sid] = idx + 1;
+  } else {
+    w.animateCharacter(); // fallback nếu phiên bản thư viện không hỗ trợ xem từng nét
+  }
+}
+
+// Đặt mọi mảng FLASH_DATA / FIB_DATA / ORDER_DATA / RADICAL_DATA / MCQ_DATA
+// TRƯỚC các hàm build ở trên (hoisting của function declaration cho phép build...()
+// khai báo trước data, nhưng để rõ ràng và tránh lỗi tương tự #9, khuyến khích đặt data trước).
+
+initFlashcards();
+buildFIB();
+buildOrder();
+buildRadicalMatch();
+buildMCQ();
+// CHỈ gọi dòng dưới nếu file có tab tuỳ chọn Phân biệt từ dễ nhầm lẫn (đã khai báo CONFUSE_DATA):
+// CHỈ gọi dòng dưới nếu file có tab tuỳ chọn Thứ tự nét bút (đã khai báo STROKE_DATA):
+buildStrokeOrder();
+</script>
+</body>
+</html>
